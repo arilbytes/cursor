@@ -1,0 +1,19 @@
+{
+  "appId": "com.office.expenseregister",
+  "appName": "Office Expense Register",
+  "webDir": "dist",
+  "android": {
+    "backgroundColor": "#0B1739",
+    "allowMixedContent": false
+  },
+  "server": {
+    "androidScheme": "https"
+  },
+  "plugins": {
+    "StatusBar": {
+      "style": "DARK",
+      "backgroundColor": "#0B1739",
+      "overlaysWebView": false
+    }
+  }
+}

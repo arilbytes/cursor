@@ -1,56 +1,108 @@
-# Welcome to your Expo app 👋
+# Office Expense Register
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Offline register for daily office tea, snacks and food expenses. Records stay in IndexedDB on the device. There is no account, server or network requirement.
 
-## Get started
-
-1. Install dependencies
-
-   ```bash
-   npm install
-   ```
-
-2. Start the app
-
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+## Run on your computer
 
 ```bash
-npm run reset-project
+npm install
+npm run dev
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+Open the address Vite prints (usually http://localhost:5173). The app also works after `npm run build` and `npm run preview`.
 
-### Other setup steps
+To install it on an Android phone from Chrome, use the browser menu and choose **Install app** or **Add to Home screen**. The installed app works offline.
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+## What is stored
 
-## Learn more
+Database name: `office_expense_register`
 
-To learn more about developing your project with Expo, look at the following resources:
+- `transactions` — one IndexedDB record per expense
+- `settings` — organisation name and currency
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+Closing the app, refreshing the page or restarting the phone does not delete these records.
 
-## Join the community
+## Checks
 
-Join our community of developers creating universal apps.
+```bash
+npm test
+npm run build
+```
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+## Android APK
+
+The native project is created with Capacitor.
+
+- Application ID: `com.office.expenseregister`
+- App name: Office Expense Register
+- Portrait orientation
+- Navy status bar
+
+Requirements:
+
+- Android Studio (current stable) with Android SDK
+- JDK 21, which Android Studio can install
+
+Generate or refresh the Android project after a web build:
+
+```bash
+npm run build
+npx cap add android
+npx cap sync android
+```
+
+`cap add android` is only needed the first time. Later changes only need:
+
+```bash
+npm run cap:sync
+```
+
+### Build a release APK in Android Studio
+
+1. Run `npm run cap:sync`.
+2. Open the `android` folder in Android Studio (`npx cap open android`).
+3. Wait for Gradle sync.
+4. Use **Build → Generate Signed Bundle / APK → APK**.
+5. Create or choose a keystore, then build the **release** variant.
+6. Android Studio writes the signed APK under `android/app/release/`.
+
+### Build from the command line
+
+Create a keystore once, outside the git history:
+
+```bash
+keytool -genkeypair -v -keystore office-expense.keystore -alias expense -keyalg RSA -keysize 2048 -validity 10000
+```
+
+Create `android/keystore.properties` (this file is gitignored):
+
+```properties
+storeFile=../office-expense.keystore
+storePassword=your-store-password
+keyAlias=expense
+keyPassword=your-key-password
+```
+
+The app module reads that file when it exists. From the `android` directory on Windows:
+
+```bat
+gradlew.bat assembleRelease
+```
+
+On macOS or Linux:
+
+```bash
+./gradlew assembleRelease
+```
+
+The signed APK is:
+
+`android/app/build/outputs/apk/release/app-release.apk`
+
+Without `keystore.properties`, `assembleRelease` still produces an unsigned APK at `app-release-unsigned.apk`. Sign that file before distributing it.
+
+Install a debug build on a connected phone with:
+
+```bat
+gradlew.bat installDebug
+```
